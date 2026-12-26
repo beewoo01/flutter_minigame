@@ -19,7 +19,7 @@ abstract class RouletteDecelerationCurve extends Curve {
 /// - power 4: easeOutQuart, power 5: easeOutQuint
 class EaseOutCurve extends RouletteDecelerationCurve {
   const EaseOutCurve({this.power = 3})
-      : assert(power > 1, 'power가 1 이하면 끝에서 속도가 0이 되지 않습니다.');
+    : assert(power > 1, 'power가 1 이하면 끝에서 속도가 0이 되지 않습니다.');
 
   final double power;
 

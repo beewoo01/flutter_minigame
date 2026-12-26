@@ -10,9 +10,9 @@ const _items = ['A', 'B', 'C', 'D'];
 const _untilStopped = Duration(seconds: 10);
 
 Widget _harness(RouletteWheel<String> wheel) => Directionality(
-      textDirection: TextDirection.ltr,
-      child: Center(child: wheel),
-    );
+  textDirection: TextDirection.ltr,
+  child: Center(child: wheel),
+);
 
 RouletteWheel<String> _wheel({
   required Future<String?> Function() onSpinRequested,
@@ -37,8 +37,10 @@ RouletteWheel<String> _wheel({
 }
 
 /// 현재 판 회전값(바퀴)
-double _rotationOf(WidgetTester tester) =>
-    tester.widget<RotationTransition>(find.byType(RotationTransition)).turns.value;
+double _rotationOf(WidgetTester tester) => tester
+    .widget<RotationTransition>(find.byType(RotationTransition))
+    .turns
+    .value;
 
 /// 회전값 rotation일 때 바늘이 가리키는 칸 번호
 int _slotUnderNeedle(double rotation, int count) {
@@ -59,13 +61,17 @@ void main() {
     var requests = 0;
     RouletteOutcome<String>? outcome;
 
-    await tester.pumpWidget(_harness(_wheel(
-      onSpinRequested: () {
-        requests++;
-        return completer.future;
-      },
-      onCompleted: (o) => outcome = o,
-    )));
+    await tester.pumpWidget(
+      _harness(
+        _wheel(
+          onSpinRequested: () {
+            requests++;
+            return completer.future;
+          },
+          onCompleted: (o) => outcome = o,
+        ),
+      ),
+    );
 
     await tester.tap(find.text('START'));
     await tester.pump(const Duration(milliseconds: 100));
@@ -76,7 +82,10 @@ void main() {
     await tester.pump(_untilStopped);
     await tester.pump(_untilStopped);
 
-    expect(outcome, isA<RouletteLanded<String>>().having((o) => o.index, 'index', 2));
+    expect(
+      outcome,
+      isA<RouletteLanded<String>>().having((o) => o.index, 'index', 2),
+    );
     expect(_slotUnderNeedle(_rotationOf(tester), _items.length), 2);
   });
 
@@ -84,11 +93,15 @@ void main() {
     Object? reportedError;
     RouletteOutcome<String>? outcome;
 
-    await tester.pumpWidget(_harness(_wheel(
-      onSpinRequested: () async => throw StateError('network'),
-      onError: (error, _) => reportedError = error,
-      onCompleted: (o) => outcome = o,
-    )));
+    await tester.pumpWidget(
+      _harness(
+        _wheel(
+          onSpinRequested: () async => throw StateError('network'),
+          onError: (error, _) => reportedError = error,
+          onCompleted: (o) => outcome = o,
+        ),
+      ),
+    );
 
     await tester.tap(find.text('START'));
     await tester.pump(_untilStopped);
@@ -96,32 +109,23 @@ void main() {
 
     expect(reportedError, isA<StateError>());
     expect(outcome, isA<RouletteFailed<String>>());
-    expect(_distanceFromSlotCenter(_rotationOf(tester), _items.length), closeTo(0.5 / _items.length, 1e-9));
+    expect(
+      _distanceFromSlotCenter(_rotationOf(tester), _items.length),
+      closeTo(0.5 / _items.length, 1e-9),
+    );
   });
 
   testWidgets('null 응답도 실패로 처리', (tester) async {
     RouletteOutcome<String>? outcome;
 
-    await tester.pumpWidget(_harness(_wheel(
-      onSpinRequested: () async => null,
-      onCompleted: (o) => outcome = o,
-    )));
-
-    await tester.tap(find.text('START'));
-    await tester.pump(_untilStopped);
-    await tester.pump(_untilStopped);
-
-    expect(outcome, isA<RouletteFailed<String>>().having((o) => o.error, 'error', isNull));
-  });
-
-  testWidgets('응답이 제한 시간을 넘으면 시간 초과 실패', (tester) async {
-    RouletteOutcome<String>? outcome;
-
-    await tester.pumpWidget(_harness(_wheel(
-      onSpinRequested: () => Completer<String?>().future, // 영원히 응답 없음
-      spinConfig: const RouletteSpinConfig(requestTimeout: Duration(seconds: 3)),
-      onCompleted: (o) => outcome = o,
-    )));
+    await tester.pumpWidget(
+      _harness(
+        _wheel(
+          onSpinRequested: () async => null,
+          onCompleted: (o) => outcome = o,
+        ),
+      ),
+    );
 
     await tester.tap(find.text('START'));
     await tester.pump(_untilStopped);
@@ -129,17 +133,50 @@ void main() {
 
     expect(
       outcome,
-      isA<RouletteFailed<String>>().having((o) => o.error, 'error', isA<TimeoutException>()),
+      isA<RouletteFailed<String>>().having((o) => o.error, 'error', isNull),
+    );
+  });
+
+  testWidgets('응답이 제한 시간을 넘으면 시간 초과 실패', (tester) async {
+    RouletteOutcome<String>? outcome;
+
+    await tester.pumpWidget(
+      _harness(
+        _wheel(
+          onSpinRequested: () => Completer<String?>().future, // 영원히 응답 없음
+          spinConfig: const RouletteSpinConfig(
+            requestTimeout: Duration(seconds: 3),
+          ),
+          onCompleted: (o) => outcome = o,
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('START'));
+    await tester.pump(_untilStopped);
+    await tester.pump(_untilStopped);
+
+    expect(
+      outcome,
+      isA<RouletteFailed<String>>().having(
+        (o) => o.error,
+        'error',
+        isA<TimeoutException>(),
+      ),
     );
   });
 
   testWidgets('목록에 없는 결과는 RouletteUnmatched', (tester) async {
     RouletteOutcome<String>? outcome;
 
-    await tester.pumpWidget(_harness(_wheel(
-      onSpinRequested: () async => 'Z',
-      onCompleted: (o) => outcome = o,
-    )));
+    await tester.pumpWidget(
+      _harness(
+        _wheel(
+          onSpinRequested: () async => 'Z',
+          onCompleted: (o) => outcome = o,
+        ),
+      ),
+    );
 
     await tester.tap(find.text('START'));
     await tester.pump(_untilStopped);
@@ -157,14 +194,18 @@ void main() {
     var requests = 0;
     var disabledTaps = 0;
 
-    await tester.pumpWidget(_harness(_wheel(
-      enabled: false,
-      onSpinRequested: () async {
-        requests++;
-        return 'A';
-      },
-      onTapDisabled: () => disabledTaps++,
-    )));
+    await tester.pumpWidget(
+      _harness(
+        _wheel(
+          enabled: false,
+          onSpinRequested: () async {
+            requests++;
+            return 'A';
+          },
+          onTapDisabled: () => disabledTaps++,
+        ),
+      ),
+    );
 
     await tester.tap(find.text('START'));
     await tester.pump();
@@ -177,10 +218,11 @@ void main() {
     final controller = RouletteController<String>();
     addTearDown(controller.dispose);
 
-    await tester.pumpWidget(_harness(_wheel(
-      controller: controller,
-      onSpinRequested: () async => 'B',
-    )));
+    await tester.pumpWidget(
+      _harness(
+        _wheel(controller: controller, onSpinRequested: () async => 'B'),
+      ),
+    );
     expect(controller.isAttached, isTrue);
 
     final future = controller.spin();
@@ -191,7 +233,10 @@ void main() {
     await tester.pump(_untilStopped);
 
     expect(controller.isSpinning, isFalse);
-    expect(await future, isA<RouletteLanded<String>>().having((o) => o.index, 'index', 1));
+    expect(
+      await future,
+      isA<RouletteLanded<String>>().having((o) => o.index, 'index', 1),
+    );
   });
 
   testWidgets('회전 중 위젯이 사라져도 예외 없이 null로 끝난다', (tester) async {
@@ -199,10 +244,11 @@ void main() {
     addTearDown(controller.dispose);
     final completer = Completer<String?>();
 
-    await tester.pumpWidget(_harness(_wheel(
-      controller: controller,
-      onSpinRequested: () => completer.future,
-    )));
+    await tester.pumpWidget(
+      _harness(
+        _wheel(controller: controller, onSpinRequested: () => completer.future),
+      ),
+    );
 
     final future = controller.spin();
     await tester.pump(const Duration(milliseconds: 500));

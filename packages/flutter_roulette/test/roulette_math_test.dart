@@ -48,7 +48,10 @@ void main() {
           jitterRatio: 0.3,
           random: random,
         );
-        expect(distanceFromSlotCenter(turn, count), lessThanOrEqualTo(0.3 / count + 1e-12));
+        expect(
+          distanceFromSlotCenter(turn, count),
+          lessThanOrEqualTo(0.3 / count + 1e-12),
+        );
       }
     });
   });

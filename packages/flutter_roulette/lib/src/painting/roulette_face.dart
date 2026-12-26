@@ -6,7 +6,11 @@ import 'roulette_slot_painter.dart';
 
 /// 회전하지 않는 판 그림 (배경 + 칸들). 회전은 바깥에서 Transform으로 한다.
 class RouletteFace extends StatelessWidget {
-  const RouletteFace({super.key, required this.slotCount, required this.slotPainter}) : assert(slotCount > 0);
+  const RouletteFace({
+    super.key,
+    required this.slotCount,
+    required this.slotPainter,
+  }) : assert(slotCount > 0);
 
   final int slotCount;
   final RouletteSlotPainter slotPainter;
@@ -16,7 +20,10 @@ class RouletteFace extends StatelessWidget {
     // 회전 중 매 프레임 다시 그리지 않도록 별도 레이어로 분리
     return RepaintBoundary(
       child: CustomPaint(
-        painter: RouletteFacePainter(slotCount: slotCount, slotPainter: slotPainter),
+        painter: RouletteFacePainter(
+          slotCount: slotCount,
+          slotPainter: slotPainter,
+        ),
         child: const SizedBox.expand(),
       ),
     );
@@ -24,7 +31,10 @@ class RouletteFace extends StatelessWidget {
 }
 
 class RouletteFacePainter extends CustomPainter {
-  const RouletteFacePainter({required this.slotCount, required this.slotPainter});
+  const RouletteFacePainter({
+    required this.slotCount,
+    required this.slotPainter,
+  });
 
   final int slotCount;
   final RouletteSlotPainter slotPainter;
@@ -44,7 +54,10 @@ class RouletteFacePainter extends CustomPainter {
       canvas
         ..save()
         ..rotate(i * sweep);
-      slotPainter.paintSlot(canvas, RouletteSlotGeometry(index: i, count: slotCount, radius: radius));
+      slotPainter.paintSlot(
+        canvas,
+        RouletteSlotGeometry(index: i, count: slotCount, radius: radius),
+      );
       canvas.restore();
     }
 

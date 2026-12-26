@@ -60,7 +60,14 @@ abstract final class HeartPetalPath {
       ..cubicTo(c1.dx, c1.dy, c2.dx, c2.dy, lobeEnd.dx, lobeEnd.dy)
       ..lineTo(tip.dx, tip.dy)
       ..lineTo(lobeEndMirror.dx, lobeEndMirror.dy)
-      ..cubicTo(c2Mirror.dx, c2Mirror.dy, c1Mirror.dx, c1Mirror.dy, groove.dx, groove.dy)
+      ..cubicTo(
+        c2Mirror.dx,
+        c2Mirror.dy,
+        c1Mirror.dx,
+        c1Mirror.dy,
+        groove.dx,
+        groove.dy,
+      )
       ..close();
   }
 

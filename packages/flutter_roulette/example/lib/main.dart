@@ -22,7 +22,8 @@ class Reward {
   final int amount;
 
   @override
-  bool operator ==(Object other) => other is Reward && other.name == name && other.amount == amount;
+  bool operator ==(Object other) =>
+      other is Reward && other.name == name && other.amount == amount;
 
   @override
   int get hashCode => Object.hash(name, amount);
@@ -52,6 +53,7 @@ class _RouletteDemoPageState extends State<RouletteDemoPage> {
   bool _enabled = true;
   bool _isLoading = false;
   bool _useHeart = true;
+  bool _needleOnTop = false;
   String _message = 'Tap START';
 
   @override
@@ -62,7 +64,9 @@ class _RouletteDemoPageState extends State<RouletteDemoPage> {
 
   /// 가짜 서버: 0.3~2.5초 뒤 응답. 10% 실패(null), 10% 목록에 없는 보상
   Future<Reward?> _requestReward() async {
-    await Future<void>.delayed(Duration(milliseconds: 300 + _random.nextInt(2200)));
+    await Future<void>.delayed(
+      Duration(milliseconds: 300 + _random.nextInt(2200)),
+    );
     final roll = _random.nextDouble();
     if (roll < 0.1) return null;
     if (roll < 0.2) return const Reward('Mystery', 999);
@@ -72,8 +76,10 @@ class _RouletteDemoPageState extends State<RouletteDemoPage> {
   void _onCompleted(RouletteOutcome<Reward> outcome) {
     setState(() {
       _message = switch (outcome) {
-        RouletteLanded(:final result, :final index) => 'Landed on #$index: ${result.name} ${result.amount}',
-        RouletteUnmatched(:final result) => 'Not on the wheel: ${result.name} ${result.amount}',
+        RouletteLanded(:final result, :final index) =>
+          'Landed on #$index: ${result.name} ${result.amount}',
+        RouletteUnmatched(:final result) =>
+          'Not on the wheel: ${result.name} ${result.amount}',
         RouletteFailed() => 'Failed → stopped on a boundary',
       };
     });
@@ -81,7 +87,9 @@ class _RouletteDemoPageState extends State<RouletteDemoPage> {
 
   @override
   Widget build(BuildContext context) {
-    final labelColor = _useHeart ? const Color(0xFF7A1F45) : const Color(0xFFFFFFFF);
+    final labelColor = _useHeart
+        ? const Color(0xFF7A1F45)
+        : const Color(0xFFFFFFFF);
 
     return Scaffold(
       appBar: AppBar(title: const Text('flutter_roulette')),
@@ -92,14 +100,23 @@ class _RouletteDemoPageState extends State<RouletteDemoPage> {
             RouletteWheel<Reward>(
               controller: _controller,
               items: _rewards,
-              itemBuilder: (context, reward, slot) => RewardLabel(reward: reward, scale: slot.scale, color: labelColor),
+              itemBuilder: (context, reward, slot) => RewardLabel(
+                reward: reward,
+                scale: slot.scale,
+                color: labelColor,
+              ),
               onSpinRequested: _requestReward,
               onCompleted: _onCompleted,
               onTapDisabled: () => setState(() => _message = 'Disabled'),
               onError: (error, _) => setState(() => _message = 'Error: $error'),
               enabled: _enabled,
               isLoading: _isLoading,
-              slotPainter: _useHeart ? const HeartPetalSlotPainter() : const SectorSlotPainter(),
+              slotPainter: _useHeart
+                  ? const HeartPetalSlotPainter()
+                  : const SectorSlotPainter(),
+              needlePosition: _needleOnTop
+                  ? RouletteNeedlePosition.top
+                  : RouletteNeedlePosition.center,
             ),
             const SizedBox(height: 24),
             Text(_message, textAlign: TextAlign.center),
@@ -107,7 +124,9 @@ class _RouletteDemoPageState extends State<RouletteDemoPage> {
             ListenableBuilder(
               listenable: _controller,
               builder: (context, _) => FilledButton(
-                onPressed: _controller.isSpinning ? null : () => _controller.spin(),
+                onPressed: _controller.isSpinning
+                    ? null
+                    : () => _controller.spin(),
                 child: const Text('Spin from outside (controller)'),
               ),
             ),
@@ -126,6 +145,11 @@ class _RouletteDemoPageState extends State<RouletteDemoPage> {
               value: _useHeart,
               onChanged: (value) => setState(() => _useHeart = value),
             ),
+            SwitchListTile(
+              title: const Text('Needle on top'),
+              value: _needleOnTop,
+              onChanged: (value) => setState(() => _needleOnTop = value),
+            ),
           ],
         ),
       ),
@@ -135,7 +159,12 @@ class _RouletteDemoPageState extends State<RouletteDemoPage> {
 
 /// 칸 안의 보상 이름 + 수량
 class RewardLabel extends StatelessWidget {
-  const RewardLabel({super.key, required this.reward, required this.scale, required this.color});
+  const RewardLabel({
+    super.key,
+    required this.reward,
+    required this.scale,
+    required this.color,
+  });
 
   final Reward reward;
   final double scale;
@@ -148,11 +177,19 @@ class RewardLabel extends StatelessWidget {
       children: [
         Text(
           reward.name,
-          style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: color),
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+            color: color,
+          ),
         ),
         Text(
           '${reward.amount}',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: color),
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: color,
+          ),
         ),
       ],
     );

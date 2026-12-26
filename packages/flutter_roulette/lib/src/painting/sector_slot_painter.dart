@@ -51,6 +51,6 @@ class SectorSlotPainter extends RouletteSlotPainter {
   @override
   bool shouldRepaint(SectorSlotPainter oldPainter) =>
       !listEquals(colors, oldPainter.colors) ||
-          dividerColor != oldPainter.dividerColor ||
-          dividerWidth != oldPainter.dividerWidth;
+      dividerColor != oldPainter.dividerColor ||
+      dividerWidth != oldPainter.dividerWidth;
 }

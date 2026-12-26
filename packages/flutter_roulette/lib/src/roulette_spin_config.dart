@@ -22,8 +22,8 @@ class RouletteSpinConfig {
     this.decelerationCurve = const EaseOutCurve(),
     this.requestTimeout,
     this.unmatchedPolicy = UnmatchedResultPolicy.randomSlot,
-  })  : assert(minExtraTurns >= 0),
-        assert(landingJitter >= 0 && landingJitter < 0.5);
+  }) : assert(minExtraTurns >= 0),
+       assert(landingJitter >= 0 && landingJitter < 0.5);
 
   /// 결과를 기다리는 동안 한 바퀴 도는 시간
   final Duration turnDuration;

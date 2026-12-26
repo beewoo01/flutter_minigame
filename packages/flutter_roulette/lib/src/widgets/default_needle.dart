@@ -13,7 +13,9 @@ class DefaultNeedle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(painter: _NeedlePainter(color: color, borderColor: borderColor));
+    return CustomPaint(
+      painter: _NeedlePainter(color: color, borderColor: borderColor),
+    );
   }
 }
 

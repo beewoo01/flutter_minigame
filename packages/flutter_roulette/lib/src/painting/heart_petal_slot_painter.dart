@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
+
 import 'heart_petal_path.dart';
 import 'roulette_slot_painter.dart';
 import 'slot_paths.dart';
@@ -16,8 +17,8 @@ class HeartPetalSlotPainter extends RouletteSlotPainter {
     this.colors = const [Color(0xFFFF8FB1), Color(0xFFFFC1D3)],
     this.petalLengthRatio = 0.9,
     this.fitFactor = 1.0,
-  })  : assert(petalLengthRatio > 0 && petalLengthRatio <= 1),
-        assert(fitFactor > 0 && fitFactor <= 1);
+  }) : assert(petalLengthRatio > 0 && petalLengthRatio <= 1),
+       assert(fitFactor > 0 && fitFactor <= 1);
 
   final Color backgroundColor;
   final List<Color> colors;
@@ -47,18 +48,22 @@ class HeartPetalSlotPainter extends RouletteSlotPainter {
       return SlotPaths.sector(slot.radius * petalLengthRatio, slot.sweepAngle);
     }
 
-    final widthRatio = math.tan(slot.sweepAngle / 2) / HeartPetalPath.spreadRatio * fitFactor;
+    final widthRatio =
+        math.tan(slot.sweepAngle / 2) / HeartPetalPath.spreadRatio * fitFactor;
     final extent = HeartPetalPath.extentRatio(widthRatio);
 
     // 기본은 반지름 × petalLengthRatio. 칸이 적어 하트가 넓어지면 판 밖으로 나가지 않게 줄인다.
-    final length = math.min(slot.radius * petalLengthRatio, slot.radius / extent);
+    final length = math.min(
+      slot.radius * petalLengthRatio,
+      slot.radius / extent,
+    );
     return HeartPetalPath.build(width: length * widthRatio, length: length);
   }
 
   @override
   bool shouldRepaint(HeartPetalSlotPainter oldPainter) =>
       backgroundColor != oldPainter.backgroundColor ||
-          !listEquals(colors, oldPainter.colors) ||
-          petalLengthRatio != oldPainter.petalLengthRatio ||
-          fitFactor != oldPainter.fitFactor;
+      !listEquals(colors, oldPainter.colors) ||
+      petalLengthRatio != oldPainter.petalLengthRatio ||
+      fitFactor != oldPainter.fitFactor;
 }

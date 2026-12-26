@@ -9,7 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// 경로 위의 점들을 일정 간격으로 뽑는다
 List<Offset> samplePoints(Path path, {double step = 0.25}) => [
   for (final metric in path.computeMetrics())
-    for (var d = 0.0; d <= metric.length; d += step) metric.getTangentForOffset(d)!.position,
+    for (var d = 0.0; d <= metric.length; d += step)
+      metric.getTangentForOffset(d)!.position,
 ];
 
 void main() {
@@ -42,8 +43,14 @@ void main() {
 
     test('5칸 이상은 기존 크기(반지름 × 0.9) 그대로', () {
       for (var count = 5; count <= 12; count++) {
-        final slot = RouletteSlotGeometry(index: 0, count: count, radius: radius);
-        final farthest = samplePoints(heart.petalPath(slot)).map((p) => p.distance).reduce(math.max);
+        final slot = RouletteSlotGeometry(
+          index: 0,
+          count: count,
+          radius: radius,
+        );
+        final farthest = samplePoints(heart.petalPath(slot))
+            .map((p) => p.distance)
+            .reduce(math.max);
         // 둥근 부분이 길이(90)보다 살짝 더 바깥까지 나오므로 90 이상이어야 축소되지 않은 것
         expect(farthest, greaterThan(radius * 0.9));
       }
@@ -51,7 +58,11 @@ void main() {
 
     test('2칸 이하는 예외 없이 부채꼴로 대체된다', () {
       for (final count in [1, 2]) {
-        final slot = RouletteSlotGeometry(index: 0, count: count, radius: radius);
+        final slot = RouletteSlotGeometry(
+          index: 0,
+          count: count,
+          radius: radius,
+        );
         expect(heart.petalPath(slot).getBounds().isEmpty, isFalse);
       }
     });
@@ -59,30 +70,46 @@ void main() {
 
   group('shouldRepaint', () {
     test('같은 설정이면 다시 그리지 않는다', () {
-      expect(const HeartPetalSlotPainter().shouldRepaint(const HeartPetalSlotPainter()), isFalse);
       expect(
-        HeartPetalSlotPainter(colors: [const Color(0xFF000000)])
-            .shouldRepaint(HeartPetalSlotPainter(colors: [const Color(0xFF000000)])),
+        const HeartPetalSlotPainter().shouldRepaint(
+          const HeartPetalSlotPainter(),
+        ),
+        isFalse,
+      );
+      expect(
+        HeartPetalSlotPainter(colors: [const Color(0xFF000000)]).shouldRepaint(
+          HeartPetalSlotPainter(colors: [const Color(0xFF000000)]),
+        ),
         isFalse,
       );
     });
 
     test('색이 바뀌면 다시 그린다', () {
       expect(
-        const HeartPetalSlotPainter(colors: [Color(0xFF000000)]).shouldRepaint(const HeartPetalSlotPainter()),
+        const HeartPetalSlotPainter(colors: [Color(0xFF000000)])
+            .shouldRepaint(const HeartPetalSlotPainter()),
         isTrue,
       );
     });
 
     test('모양 종류가 바뀌면 다시 그린다', () {
-      const before = RouletteFacePainter(slotCount: 6, slotPainter: HeartPetalSlotPainter());
-      const after = RouletteFacePainter(slotCount: 6, slotPainter: SectorSlotPainter());
+      const before = RouletteFacePainter(
+        slotCount: 6,
+        slotPainter: HeartPetalSlotPainter(),
+      );
+      const after = RouletteFacePainter(
+        slotCount: 6,
+        slotPainter: SectorSlotPainter(),
+      );
       expect(after.shouldRepaint(before), isTrue);
     });
   });
 
   testWidgets('칸 수 1~12, 두 모양 모두 예외 없이 그려진다', (tester) async {
-    for (final painter in const <RouletteSlotPainter>[HeartPetalSlotPainter(), SectorSlotPainter()]) {
+    for (final painter in const <RouletteSlotPainter>[
+      HeartPetalSlotPainter(),
+      SectorSlotPainter(),
+    ]) {
       for (var count = 1; count <= 12; count++) {
         await tester.pumpWidget(
           Center(

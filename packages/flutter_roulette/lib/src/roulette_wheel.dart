@@ -7,6 +7,7 @@ import 'painting/heart_petal_slot_painter.dart';
 import 'painting/roulette_face.dart';
 import 'painting/roulette_slot_painter.dart';
 import 'roulette_details.dart';
+import 'roulette_needle_position.dart';
 import 'roulette_outcome.dart';
 import 'roulette_spin_config.dart';
 import 'widgets/default_center_button.dart';
@@ -25,7 +26,10 @@ typedef RouletteCenterBuilder = Widget Function(
   RouletteCenterDetails details,
 );
 
-typedef RouletteNeedleBuilder = Widget Function(BuildContext context, Size size);
+typedef RouletteNeedleBuilder = Widget Function(
+  BuildContext context,
+  Size size,
+);
 
 /// 결과를 비동기로 받아, 기다리는 동안 돌다가 결과 칸에 감속해 멈추는 룰렛.
 ///
@@ -56,8 +60,9 @@ class RouletteWheel<T> extends StatefulWidget {
     this.placeholderSlotCount = 6,
     this.labelInset = 0.11,
     this.centerDiameterFactor = 0.267,
-  })  : assert(size > 0),
-        assert(placeholderSlotCount > 0);
+    this.needlePosition = RouletteNeedlePosition.center,
+  }) : assert(size > 0),
+       assert(placeholderSlotCount > 0);
 
   /// 글자 크기 등의 비율 기준이 되는 판 크기
   static const double referenceSize = 300;
@@ -110,6 +115,10 @@ class RouletteWheel<T> extends StatefulWidget {
   /// 가운데 버튼 지름 (판 크기 대비 비율)
   final double centerDiameterFactor;
 
+  /// Where the needle is placed. A custom [needleBuilder] should draw a needle
+  /// pointing up; the wheel rotates it when the position is [RouletteNeedlePosition.top].
+  final RouletteNeedlePosition needlePosition;
+
   @override
   State<RouletteWheel<T>> createState() => _RouletteWheelState<T>();
 }
@@ -126,8 +135,13 @@ class _RouletteWheelState<T> extends State<RouletteWheel<T>>
   /// 바늘 아래쪽이 가운데 버튼과 겹치는 비율 (바늘 높이 기준)
   static const double _needleOverlap = 0.3;
 
+  /// 바늘이 위쪽 테두리에 놓일 때 판 안쪽에 들어오는 비율 (바늘 높이 기준). 나머지는 테두리 밖.
+  static const double _topInsideFraction = 0.7;
+
   /// 값의 단위는 바퀴(turns). 범위 제한 없이 누적된다.
-  late final AnimationController _rotation = AnimationController.unbounded(vsync: this);
+  late final AnimationController _rotation = AnimationController.unbounded(
+    vsync: this,
+  );
   final math.Random _random = math.Random();
   bool _isSpinning = false;
 
@@ -164,7 +178,10 @@ class _RouletteWheelState<T> extends State<RouletteWheel<T>>
 
   @override
   Future<RouletteOutcome<T>?> spin() async {
-    if (_isSpinning || !widget.enabled || widget.isLoading || widget.items.isEmpty) {
+    if (_isSpinning ||
+        !widget.enabled ||
+        widget.isLoading ||
+        widget.items.isEmpty) {
       return null;
     }
 
@@ -177,7 +194,8 @@ class _RouletteWheelState<T> extends State<RouletteWheel<T>>
     _rotation.animateWith(
       _ConstantVelocitySimulation(
         start: _rotation.value,
-        velocity: Duration.microsecondsPerSecond / config.turnDuration.inMicroseconds,
+        velocity:
+            Duration.microsecondsPerSecond / config.turnDuration.inMicroseconds,
       ),
     );
 
@@ -217,7 +235,9 @@ class _RouletteWheelState<T> extends State<RouletteWheel<T>>
     return outcome;
   }
 
-  Future<({T? value, Object? error})> _requestResult(RouletteSpinConfig config) async {
+  Future<({T? value, Object? error})> _requestResult(
+    RouletteSpinConfig config,
+  ) async {
     var request = Future<T?>.sync(widget.onSpinRequested);
     final timeout = config.requestTimeout;
     if (timeout != null) request = request.timeout(timeout);
@@ -245,7 +265,10 @@ class _RouletteWheelState<T> extends State<RouletteWheel<T>>
     final result = response.value;
 
     if (result == null) {
-      return (RouletteMath.boundaryTurn(count), RouletteFailed<T>(response.error));
+      return (
+        RouletteMath.boundaryTurn(count),
+        RouletteFailed<T>(response.error),
+      );
     }
 
     final index = RouletteMath.matchIndex(
@@ -255,15 +278,24 @@ class _RouletteWheelState<T> extends State<RouletteWheel<T>>
       random: _random,
     );
     if (index != null) {
-      return (_landingTurn(index, count, config), RouletteLanded<T>(result, index));
+      return (
+        _landingTurn(index, count, config),
+        RouletteLanded<T>(result, index),
+      );
     }
 
     switch (config.unmatchedPolicy) {
       case UnmatchedResultPolicy.randomSlot:
         final landed = _random.nextInt(count);
-        return (_landingTurn(landed, count, config), RouletteUnmatched<T>(result, landed));
+        return (
+          _landingTurn(landed, count, config),
+          RouletteUnmatched<T>(result, landed),
+        );
       case UnmatchedResultPolicy.boundary:
-        return (RouletteMath.boundaryTurn(count), RouletteUnmatched<T>(result, null));
+        return (
+          RouletteMath.boundaryTurn(count),
+          RouletteUnmatched<T>(result, null),
+        );
     }
   }
 
@@ -288,12 +320,27 @@ class _RouletteWheelState<T> extends State<RouletteWheel<T>>
     final size = widget.size;
     final scale = size / RouletteWheel.referenceSize;
     final showItems = !widget.isLoading && widget.items.isNotEmpty;
-    final slotCount = showItems ? widget.items.length : widget.placeholderSlotCount;
+    final slotCount = showItems
+        ? widget.items.length
+        : widget.placeholderSlotCount;
 
     final centerDiameter = size * widget.centerDiameterFactor;
     final needleWidth = size * _needleWidthFactor;
     final needleSize = Size(needleWidth, needleWidth * _needleAspectRatio);
-    final needleOffset = centerDiameter / 2 + needleSize.height / 2 - needleSize.height * _needleOverlap;
+
+    final isTopNeedle = widget.needlePosition == RouletteNeedlePosition.top;
+
+    final needleDistance = isTopNeedle
+        ? size / 2 +
+              needleSize.height / 2 -
+              needleSize.height * _topInsideFraction
+        : centerDiameter / 2 +
+              needleSize.height / 2 -
+              needleSize.height * _needleOverlap;
+
+    final needleOverhang = isTopNeedle
+        ? needleSize.height * (1 - _topInsideFraction) + needleWidth * 0.06
+        : 0.0;
 
     final centerDetails = RouletteCenterDetails(
       diameter: centerDiameter,
@@ -303,10 +350,11 @@ class _RouletteWheelState<T> extends State<RouletteWheel<T>>
       isLoading: widget.isLoading,
     );
 
-    return SizedBox.square(
+    final wheel = SizedBox.square(
       dimension: size,
       child: Stack(
         alignment: Alignment.center,
+        clipBehavior: Clip.none,
         children: [
           // 회전하는 판
           RotationTransition(
@@ -315,7 +363,10 @@ class _RouletteWheelState<T> extends State<RouletteWheel<T>>
               child: Stack(
                 children: [
                   Positioned.fill(
-                    child: RouletteFace(slotCount: slotCount, slotPainter: widget.slotPainter),
+                    child: RouletteFace(
+                      slotCount: slotCount,
+                      slotPainter: widget.slotPainter,
+                    ),
                   ),
                   if (showItems)
                     for (var i = 0; i < slotCount; i++)
@@ -325,7 +376,11 @@ class _RouletteWheelState<T> extends State<RouletteWheel<T>>
                         child: widget.itemBuilder(
                           context,
                           widget.items[i],
-                          RouletteSlotDetails(index: i, count: slotCount, scale: scale),
+                          RouletteSlotDetails(
+                            index: i,
+                            count: slotCount,
+                            scale: scale,
+                          ),
                         ),
                       ),
                 ],
@@ -341,7 +396,8 @@ class _RouletteWheelState<T> extends State<RouletteWheel<T>>
               onTap: _onCenterTap,
               child: SizedBox.square(
                 dimension: centerDiameter,
-                child: widget.centerBuilder?.call(context, centerDetails) ??
+                child:
+                    widget.centerBuilder?.call(context, centerDetails) ??
                     DefaultCenterButton(details: centerDetails),
               ),
             ),
@@ -350,15 +406,28 @@ class _RouletteWheelState<T> extends State<RouletteWheel<T>>
           // 고정 바늘 (버튼 위쪽에 걸치도록)
           IgnorePointer(
             child: Transform.translate(
-              offset: Offset(0, -needleOffset),
-              child: SizedBox.fromSize(
-                size: needleSize,
-                child: widget.needleBuilder?.call(context, needleSize) ?? const DefaultNeedle(),
+              offset: Offset(0, -needleDistance),
+              child: Transform.rotate(
+                angle: isTopNeedle ? math.pi : 0,
+                child: SizedBox.fromSize(
+                  size: needleSize,
+                  child:
+                      widget.needleBuilder?.call(context, needleSize) ??
+                      const DefaultNeedle(),
+                ),
               ),
             ),
           ),
         ],
       ),
+    );
+
+    if (needleOverhang == 0) return wheel;
+
+    return SizedBox(
+      width: size,
+      height: size + needleOverhang,
+      child: Align(alignment: Alignment.bottomCenter, child: wheel),
     );
   }
 }

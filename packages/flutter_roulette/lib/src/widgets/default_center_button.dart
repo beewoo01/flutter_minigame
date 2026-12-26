@@ -21,7 +21,10 @@ class DefaultCenterButton extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: const Color(0xFF161616),
-        border: Border.all(color: const Color(0xFF3A3A3A), width: 4 * details.scale),
+        border: Border.all(
+          color: const Color(0xFF3A3A3A),
+          width: 4 * details.scale,
+        ),
       ),
       child: Center(
         child: Text(
