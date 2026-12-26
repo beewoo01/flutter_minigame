@@ -10,10 +10,19 @@ class DefaultCenterButton extends StatelessWidget {
     super.key,
     required this.details,
     this.label = 'START',
+    this.textStyle,
   });
 
   final RouletteCenterDetails details;
+
+  /// Text shown on the button.
   final String label;
+
+  /// Merged over the default style (white, bold, size 14 scaled to the wheel).
+  ///
+  /// A `fontSize` set here is used as is; multiply by [RouletteCenterDetails.scale]
+  /// to keep it proportional to the wheel size.
+  final TextStyle? textStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +44,7 @@ class DefaultCenterButton extends StatelessWidget {
             fontWeight: FontWeight.bold,
             fontSize: 14 * details.scale,
             decoration: TextDecoration.none,
-          ),
+          ).merge(textStyle),
         ),
       ),
     );

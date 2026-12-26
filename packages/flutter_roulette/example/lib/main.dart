@@ -204,7 +204,7 @@ class RewardLabel extends StatelessWidget {
         Text(
           reward.name,
           style: TextStyle(
-            fontSize: 12,
+            fontSize: 12 * scale,
             fontWeight: FontWeight.bold,
             color: color,
           ),
@@ -212,7 +212,7 @@ class RewardLabel extends StatelessWidget {
         Text(
           '${reward.amount}',
           style: TextStyle(
-            fontSize: 18,
+            fontSize: 18 * scale,
             fontWeight: FontWeight.bold,
             color: color,
           ),
