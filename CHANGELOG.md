@@ -1,3 +1,7 @@
-## 0.0.1
+## 0.1.0
 
-* TODO: Describe initial release.
+* Initial release.
+* `RouletteWheel<T>`: keeps spinning while an async result loads, then decelerates onto it.
+* `RouletteController` for spinning from outside the wheel.
+* `RouletteOutcome` (`RouletteLanded`, `RouletteUnmatched`, `RouletteFailed`) and `UnmatchedResultPolicy`.
+* Built-in `HeartPetalSlotPainter` and `SectorSlotPainter`, plus the `RouletteSlotPainter` extension point.

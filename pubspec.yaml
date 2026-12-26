@@ -2,7 +2,7 @@ name: flutter_roulette
 description: >-
   A customizable roulette (spin wheel, fortune wheel, prize wheel) widget that
   keeps spinning while an async result loads, then eases smoothly onto it.
-version: 0.0.1
+version: 0.1.0
 
 repository: https://github.com/beewoo01/flutter_roulette
 
