@@ -3,14 +3,15 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import 'math/roulette_math.dart';
-import 'painting/roulette_border_painter.dart';
-import 'painting/heart_petal_slot_painter.dart';
-import 'painting/roulette_face.dart';
 import 'painting/roulette_slot_painter.dart';
-import 'roulette_details.dart';
+import 'painting/heart_petal_slot_painter.dart';
+import 'painting/roulette_border_painter.dart';
+import 'painting/roulette_face.dart';
+import 'roulette_border.dart';
 import 'roulette_needle_position.dart';
 import 'roulette_outcome.dart';
 import 'roulette_spin_config.dart';
+import 'roulette_details.dart';
 import 'widgets/default_center_button.dart';
 import 'widgets/default_needle.dart';
 
@@ -62,12 +63,9 @@ class RouletteWheel<T> extends StatefulWidget {
     this.labelInset = 0.11,
     this.centerDiameterFactor = 0.267,
     this.needlePosition = RouletteNeedlePosition.center,
-    this.showBorder = false,
-    this.borderWidth = 8,
-    this.borderColor = const Color(0xFF161616),
+    this.border,
   }) : assert(size > 0),
-       assert(placeholderSlotCount > 0),
-       assert(borderWidth >= 0);
+       assert(placeholderSlotCount > 0);
 
   /// 글자 크기 등의 비율 기준이 되는 판 크기
   static const double referenceSize = 300;
@@ -120,17 +118,21 @@ class RouletteWheel<T> extends StatefulWidget {
   /// 가운데 버튼 지름 (판 크기 대비 비율)
   final double centerDiameterFactor;
 
-  /// Where the needle is placed. A custom [needleBuilder] should draw a needle
-  /// pointing up; the wheel rotates it when the position is [RouletteNeedlePosition.top].
+  /// Where the needle is placed.
+  ///
+  /// With [RouletteNeedlePosition.top] the back of the needle extends slightly
+  /// above the wheel, so the widget becomes taller than [size] by that amount.
+  /// Account for this in your layout.
+  ///
+  /// A custom [needleBuilder] should draw a needle pointing up; the wheel
+  /// rotates it when the position is [RouletteNeedlePosition.top].
   final RouletteNeedlePosition needlePosition;
 
-  /// Whether to draw a border ring along the edge of the wheel.
-  final bool showBorder;
-
-  /// Border thickness at the reference size (300). Scales with [size].
-  final double borderWidth;
-
-  final Color borderColor;
+  /// A ring along the edge of the wheel, optionally with dots. Null draws no
+  /// border.
+  ///
+  /// The border is fixed and does not rotate with the wheel.
+  final RouletteBorder? border;
 
   @override
   State<RouletteWheel<T>> createState() => _RouletteWheelState<T>();
@@ -342,6 +344,7 @@ class _RouletteWheelState<T> extends State<RouletteWheel<T>>
     final needleSize = Size(needleWidth, needleWidth * _needleAspectRatio);
 
     final isTopNeedle = widget.needlePosition == RouletteNeedlePosition.top;
+    final border = widget.border;
 
     final needleDistance = isTopNeedle
         ? size / 2 +
@@ -402,13 +405,16 @@ class _RouletteWheelState<T> extends State<RouletteWheel<T>>
           ),
 
           // 테두리 (판 위에 고정)
-          if (widget.showBorder)
+          if (border != null)
             Positioned.fill(
               child: IgnorePointer(
                 child: CustomPaint(
                   painter: RouletteBorderPainter(
-                    width: widget.borderWidth * scale,
-                    color: widget.borderColor,
+                    width: border.width * scale,
+                    color: border.color,
+                    dotCount: border.dots?.count ?? 0,
+                    dotRadius: (border.dots?.radius ?? 0) * scale,
+                    dotColor: border.dots?.color ?? const Color(0xFFFFFFFF),
                   ),
                 ),
               ),

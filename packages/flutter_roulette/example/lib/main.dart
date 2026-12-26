@@ -55,6 +55,7 @@ class _RouletteDemoPageState extends State<RouletteDemoPage> {
   bool _useHeart = true;
   bool _needleOnTop = false;
   bool _showBorder = false;
+  bool _showBorderDots = false;
   String _message = 'Tap START';
 
   @override
@@ -118,7 +119,18 @@ class _RouletteDemoPageState extends State<RouletteDemoPage> {
               needlePosition: _needleOnTop
                   ? RouletteNeedlePosition.top
                   : RouletteNeedlePosition.center,
-              showBorder: _showBorder,
+              border: _showBorder
+                  ? RouletteBorder(
+                      color: Colors.orange,
+                      dots: _showBorderDots
+                          ? const RouletteBorderDots(
+                              count: 20,
+                              radius: 3,
+                              color: Color(0xFF7A1F45),
+                            )
+                          : null,
+                    )
+                  : null,
             ),
             const SizedBox(height: 24),
             Text(_message, textAlign: TextAlign.center),
@@ -156,6 +168,13 @@ class _RouletteDemoPageState extends State<RouletteDemoPage> {
               title: const Text('Border'),
               value: _showBorder,
               onChanged: (value) => setState(() => _showBorder = value),
+            ),
+            SwitchListTile(
+              title: const Text('Border dots'),
+              value: _showBorderDots,
+              onChanged: _showBorder
+                  ? (value) => setState(() => _showBorderDots = value)
+                  : null,
             ),
           ],
         ),

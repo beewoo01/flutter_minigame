@@ -4,6 +4,7 @@ export 'src/math/ease_out_curve.dart';
 export 'src/painting/heart_petal_slot_painter.dart';
 export 'src/painting/roulette_slot_painter.dart';
 export 'src/painting/sector_slot_painter.dart';
+export 'src/roulette_border.dart';
 export 'src/roulette_details.dart';
 export 'src/roulette_needle_position.dart';
 export 'src/roulette_outcome.dart';
