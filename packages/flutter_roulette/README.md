@@ -14,6 +14,7 @@ Most spin-wheel packages decide the result first and animate to it. This one is 
 - Custom slot content, center button, and needle via builders.
 - Spin from a button on the wheel or from outside with `RouletteController`.
 - Pure Flutter `widgets` / `painting` layer, no third-party dependencies, no assets.
+- Needle at the center or on the top edge, plus an optional border ring with dots.
 
 ## Getting started
 
@@ -28,7 +29,7 @@ import 'package:flutter_roulette/flutter_roulette.dart';
 
 ## Usage
 
-```dart
+```
 RouletteWheel<String>(
   items: const ['Coffee', 'Cake', 'Coupon', 'Try again'],
   itemBuilder: (context, item, slot) => Text(
@@ -187,13 +188,60 @@ RouletteWheel<String>(
 
 `RouletteCenterDetails` provides `diameter`, `scale`, `enabled`, `isSpinning`, and `isLoading`. Tap handling stays in `RouletteWheel`, so builders only draw. Defaults are `DefaultCenterButton` and `DefaultNeedle`.
 
+### Needle position
+
+```dart
+RouletteWheel<String>(
+  needlePosition: RouletteNeedlePosition.top,
+  /* ... */
+)
+```
+
+`RouletteNeedlePosition.center` (default) puts the needle at the center of the wheel. `top` moves it to the top edge, pointing at the wheel, with its back sticking out slightly above the rim. With `top` the widget becomes taller than `size` by that overhang, so account for it in your layout. A custom `needleBuilder` should draw a needle pointing up; the wheel rotates it for `top`.
+
+### Border
+
+```dart
+RouletteWheel<String>(
+  border: const RouletteBorder(
+    width: 8,
+    color: Color(0xFF161616),
+    dots: RouletteBorderDots(count: 12, radius: 2, color: Color(0xFFFFFFFF)),
+  ),
+  /* ... */
+)
+```
+
+A fixed ring drawn over the edge of the wheel; it does not rotate. `border: null` (default) draws nothing, and `dots: null` draws a ring without dots. `width` and `radius` are given at the reference size (300) and scale with `size`. A very thick ring covers slot content, so raise `labelInset` if needed.
+
+### Fonts
+
+Slot text is built by your `itemBuilder`, so you control the font there:
+
+```dart
+itemBuilder: (context, item, slot) => Text(
+  item,
+  style: TextStyle(fontFamily: 'Pretendard', fontSize: 14 * slot.scale),
+),
+```
+
+The only text the package draws itself is the label of the default center button. Pass a `textStyle` to change it; it is merged over the default (white, bold, `14 * scale`):
+
+```dart
+centerBuilder: (context, details) => DefaultCenterButton(
+  details: details,
+  label: 'GO',
+  textStyle: const TextStyle(fontFamily: 'Pretendard'),
+),
+```
+
 ### Sizing
 
 `size` sets the wheel's width and height (default 300). `slot.scale` and `details.scale` equal `size / 300`; use them to scale text and borders with the wheel. Fine-tune with `labelInset` (distance from the rim to slot content) and `centerDiameterFactor`.
 
 ## Example
 
-A full demo with a fake server (random delay, occasional failure, and an item not on the wheel), controller spinning, and the enabled, loading and shape toggles is in [`example/`](example).
+A full demo with a fake server (random delay, occasional failure, and an item not on the wheel), controller spinning, and toggles for the enabled, loading, shape, needle position and border options is in [`example/`](example).
 
 ## Contributing
 

@@ -1,17 +1,7 @@
-# example
+# flutter_roulette example
 
-A new Flutter project.
+Demo of `RouletteWheel` with a fake server (random delay, occasional failure, and a result that is not on the wheel), controller spinning, and toggles for the enabled and loading states, slot shapes, needle position and border.
 
-## Getting Started
+Run it from this folder:
 
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+    flutter run
