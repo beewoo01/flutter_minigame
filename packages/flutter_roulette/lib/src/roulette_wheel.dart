@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import 'math/roulette_math.dart';
+import 'painting/roulette_border_painter.dart';
 import 'painting/heart_petal_slot_painter.dart';
 import 'painting/roulette_face.dart';
 import 'painting/roulette_slot_painter.dart';
@@ -61,8 +62,12 @@ class RouletteWheel<T> extends StatefulWidget {
     this.labelInset = 0.11,
     this.centerDiameterFactor = 0.267,
     this.needlePosition = RouletteNeedlePosition.center,
+    this.showBorder = false,
+    this.borderWidth = 8,
+    this.borderColor = const Color(0xFF161616),
   }) : assert(size > 0),
-       assert(placeholderSlotCount > 0);
+       assert(placeholderSlotCount > 0),
+       assert(borderWidth >= 0);
 
   /// 글자 크기 등의 비율 기준이 되는 판 크기
   static const double referenceSize = 300;
@@ -118,6 +123,14 @@ class RouletteWheel<T> extends StatefulWidget {
   /// Where the needle is placed. A custom [needleBuilder] should draw a needle
   /// pointing up; the wheel rotates it when the position is [RouletteNeedlePosition.top].
   final RouletteNeedlePosition needlePosition;
+
+  /// Whether to draw a border ring along the edge of the wheel.
+  final bool showBorder;
+
+  /// Border thickness at the reference size (300). Scales with [size].
+  final double borderWidth;
+
+  final Color borderColor;
 
   @override
   State<RouletteWheel<T>> createState() => _RouletteWheelState<T>();
@@ -387,6 +400,19 @@ class _RouletteWheelState<T> extends State<RouletteWheel<T>>
               ),
             ),
           ),
+
+          // 테두리 (판 위에 고정)
+          if (widget.showBorder)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: CustomPaint(
+                  painter: RouletteBorderPainter(
+                    width: widget.borderWidth * scale,
+                    color: widget.borderColor,
+                  ),
+                ),
+              ),
+            ),
 
           // 가운데 버튼
           Semantics(

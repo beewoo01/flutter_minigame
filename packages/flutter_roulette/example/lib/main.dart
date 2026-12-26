@@ -54,6 +54,7 @@ class _RouletteDemoPageState extends State<RouletteDemoPage> {
   bool _isLoading = false;
   bool _useHeart = true;
   bool _needleOnTop = false;
+  bool _showBorder = false;
   String _message = 'Tap START';
 
   @override
@@ -117,6 +118,7 @@ class _RouletteDemoPageState extends State<RouletteDemoPage> {
               needlePosition: _needleOnTop
                   ? RouletteNeedlePosition.top
                   : RouletteNeedlePosition.center,
+              showBorder: _showBorder,
             ),
             const SizedBox(height: 24),
             Text(_message, textAlign: TextAlign.center),
@@ -149,6 +151,11 @@ class _RouletteDemoPageState extends State<RouletteDemoPage> {
               title: const Text('Needle on top'),
               value: _needleOnTop,
               onChanged: (value) => setState(() => _needleOnTop = value),
+            ),
+            SwitchListTile(
+              title: const Text('Border'),
+              value: _showBorder,
+              onChanged: (value) => setState(() => _showBorder = value),
             ),
           ],
         ),
