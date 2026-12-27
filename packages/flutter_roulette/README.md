@@ -1,5 +1,9 @@
 # flutter_roulette
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/beewoo01/flutter_minigame/main/packages/flutter_roulette/doc/demo.gif" width="270" alt="flutter_roulette demo">
+</p>
+
 A customizable roulette (spin wheel / fortune wheel / prize wheel) widget for Flutter that **keeps spinning while your async result loads, then eases smoothly onto it**.
 
 Most spin-wheel packages decide the result first and animate to it. This one is built for the opposite flow: the result usually comes from a server, so the wheel starts spinning immediately, waits for your future, and decelerates onto the winning slot with no visible jump when the result arrives.
@@ -245,7 +249,7 @@ A full demo with a fake server (random delay, occasional failure, and an item no
 
 ## Contributing
 
-Issues and pull requests are welcome at [github.com/beewoo01/flutter_roulette](https://github.com/beewoo01/flutter_roulette/issues).
+Issues and pull requests are welcome at [github.com/beewoo01/flutter_minigame](https://github.com/beewoo01/flutter_minigame/issues).
 
 ## License
 
